@@ -1,0 +1,94 @@
+# Template file for 'my-nerd-fonts'
+pkgname=my-nerd-fonts
+version=3.5.1
+revision=1
+create_wrksrc=yes
+depends="my-nerd-fonts-ttf>=${version}_${revision}
+ my-nerd-fonts-symbols-ttf>=${version}_${revision}"
+#my-nerd-fonts-otf>=${version}_${revision}
+short_desc="Iconic font aggregator collection"
+maintainer="Tanish Yadav <devtany@gmail.com>"
+license="MIT"
+homepage="https://nerdfonts.com"
+changelog="https://raw.githubusercontent.com/ryanoasis/nerd-fonts/master/changelog.md"
+distfiles="https://raw.githubusercontent.com/ryanoasis/nerd-fonts/v${version}/10-nerd-font-symbols.conf
+ https://raw.githubusercontent.com/ryanoasis/nerd-fonts/v${version}/LICENSE"
+nostrip=yes
+
+_full_fonts=(
+	'Hack'
+)
+_symbol_font='NerdFontsSymbolsOnly'
+_fonts=("${_full_fonts[@]}" "${_symbol_font}")
+
+for f in "${_fonts[@]}"; do
+	distfiles+=" https://github.com/ryanoasis/nerd-fonts/releases/download/v${version}/${f}.tar.xz>${f}-${version}.tar.xz"
+done
+
+checksum="883f3ea0ca0874c567d9414be319de7a54d64f4a30aaa87f2ad4066da1687c07
+ 1f6ad4edae6479aaace3112ede5279a23284ae54b2a34db66357aef5f64df160
+ cdd389472e10e2261520140ff1b382b4f8a226af5fd0b2735b975d31151d9c3c
+ 01172f37db8543edb102e5cb5c64101c9f4686630804d49b419aa07b23a69996"
+
+do_extract() {
+	vsrccopy 10-nerd-font-symbols.conf "${wrksrc}"
+	vsrccopy LICENSE "${wrksrc}"
+	for f in "${_fonts[@]}"; do
+		vsrcextract --no-strip-components -C "${wrksrc}/${f}" "${f}-${version}.tar.xz"
+	done
+}
+
+do_install() {
+	vmkdir usr/share/fonts/NerdFonts/otf
+	vmkdir usr/share/fonts/NerdFonts/ttf/symbols
+
+	for family in "${_full_fonts[@]}"; do
+		for type in otf ttf; do
+			_f_arr=( ${family}/*.${type} )
+			if [ ${#_f_arr[@]} -gt 1 ]; then
+				for f in "${_f_arr[@]}"; do
+					vinstall "${f}" 644 "/usr/share/fonts/NerdFonts/${type}"
+				done
+			fi
+		done
+	done
+
+	for f in ${_symbol_font}/*.ttf; do
+		vinstall "${f}" 644 usr/share/fonts/NerdFonts/ttf/symbols
+	done
+	vinstall 10-nerd-font-symbols.conf 644 usr/share/fontconfig/conf.avail
+
+	vlicense LICENSE
+}
+
+my-nerd-fonts-symbols-ttf_package() {
+	short_desc+=" - TTF symbols-only font"
+	font_dirs="/usr/share/fonts/NerdFonts/ttf/symbols"
+	depends="font-util"
+	nostrip=yes
+	pkg_install() {
+		vmove usr/share/fonts/NerdFonts/ttf/symbols
+		vmove usr/share/fontconfig/conf.avail
+	}
+}
+
+# Enable (along with the dep on top) if using some OTF fonts
+#my-nerd-fonts-otf_package() {
+#	short_desc+=" - OTF fonts"
+#	font_dirs="/usr/share/fonts/NerdFonts/otf"
+#	depends="font-util"
+#	nostrip=yes
+#	pkg_install() {
+#		vmove usr/share/fonts/NerdFonts/otf
+#	}
+#}
+
+my-nerd-fonts-ttf_package() {
+	short_desc+=" - TTF fonts"
+	font_dirs="/usr/share/fonts/NerdFonts/ttf"
+	depends="font-util my-nerd-fonts-symbols-ttf"
+	nostrip=yes
+	pkg_install() {
+		vmove usr/share/fonts/NerdFonts/ttf
+	}
+}
