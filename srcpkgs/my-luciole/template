@@ -1,0 +1,35 @@
+# Template file for 'my-luciole'
+
+# stolen from https://github.com/UniversalRepository/packages/blob/master/void/srcpkgs/luciole/template
+pkgname=my-luciole
+version=1.3.0
+revision=1
+build_style=meson
+configure_args="-Dnative_optimizations=true
+ -Dbuild_revision=${version}_${revision} -Dwerror=false"
+hostmakedepends="pkg-config wayland-devel"
+makedepends="wayland-devel wayland-protocols MesaLib-devel libglvnd-devel
+ libglib-devel freetype-devel fontconfig-devel cairo-devel pango-devel
+ harfbuzz-devel libxkbcommon-devel gdk-pixbuf-devel librsvg-devel libpng-devel
+ libarchive-devel liblzma-devel acl-devel tomlplusplus-devel json-c++ stb
+ libxml2-devel libcurl-devel libwebp-devel"
+depends="adwaita-icon-theme dconf dbus glib-networking gsettings-desktop-schemas
+ hicolor-icon-theme shared-mime-info"
+checkdepends="7zip dbus dejavu-fonts-ttf ffmpeg poppler-utils
+ webp-pixbuf-loader"
+short_desc="Native Wayland file manager using Noctalia rendering and controls"
+maintainer="Tanish Yadav <devtany@gmail.com>"
+license="MIT"
+homepage="https://github.com/noctalia-dev/luciole"
+distfiles="${homepage}/archive/refs/tags/v${version}.tar.gz"
+checksum=bf7ff42de103eeb4cf6a6a0dc26fef6b5a6dcbe9d4f2c7ac0fb3c5928e876abd
+
+if [ "$XBPS_CHECK_PKGS" ]; then
+	configure_args+=" -Dtests=enabled"
+else
+	configure_args+=" -Dtests=disabled"
+fi
+
+post_install() {
+	vlicense lib/assets/fonts/tabler-icons-license.txt
+}
